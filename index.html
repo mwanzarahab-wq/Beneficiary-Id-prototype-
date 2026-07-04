@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Tambulani — Field Registration</title>
+<style>
+  :root{
+    --ink:#1d2330;
+    --indigo:#1b2a4a;
+    --indigo-deep:#11192c;
+    --copper:#c9692d;
+    --copper-deep:#a14f1e;
+    --paper:#f7f4ee;
+    --paper-card:#ffffff;
+    --line:#dcd5c6;
+    --green:#3f7b4f;
+    --amber:#b9821f;
+    --amber-bg:#fbeed7;
+    --red:#a23b2e;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--paper);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  /* HEADER */
+  header{
+    background:var(--indigo);
+    color:#fff;
+    padding:18px 18px 16px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:0 2px 10px rgba(0,0,0,0.15);
+  }
+  .brand-row{display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:8px;
+    background:var(--copper);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:16px;color:#fff;
+    font-family:"Courier New",monospace;
+    flex-shrink:0;
+  }
+  .brand-text h1{font-size:16px;margin:0;font-weight:700;letter-spacing:0.2px;}
+  .brand-text p{margin:1px 0 0;font-size:11px;color:#b9c2d6;letter-spacing:0.3px;}
+  .sync-pill{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:5px 10px;border-radius:999px;
+    font-size:11px;font-weight:600;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);}
+  .dot.online{background:#6fd17e;}
+  .stats-row{
+    display:flex;gap:8px;margin-top:14px;
+  }
+  .stat{
+    flex:1;background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:10px;padding:8px 10px;
+  }
+  .stat .num{font-size:18px;font-weight:800;font-family:"Courier New",monospace;}
+  .stat .lbl{font-size:9.5px;color:#aeb8cf;text-transform:uppercase;letter-spacing:0.5px;margin-top:1px;}
+
+  /* MAIN */
+  main{flex:1;padding:16px;padding-bottom:100px;}
+  .section-label{
+    font-size:11px;font-weight:700;text-transform:uppercase;
+    letter-spacing:0.8px;color:#8a8470;margin:18px 2px 8px;
+  }
+  .section-label:first-child{margin-top:2px;}
+
+  .empty{
+    border:1.5px dashed var(--line);
+    border-radius:12px;
+    padding:28px 16px;
+    text-align:center;
+    color:#8a8470;
+    font-size:13px;
+  }
+
+  /* RECORD CARD */
+  .record{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:10px;
+    position:relative;
+    overflow:hidden;
+  }
+  .record-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .record-name{font-size:15px;font-weight:700;color:var(--ink);}
+  .record-meta{font-size:12px;color:#6b6555;margin-top:2px;}
+  .badge{
+    font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;
+    text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;
+  }
+  .badge.elderly{background:#e7eef7;color:var(--indigo);}
+  .badge.disability{background:#f3e8da;color:var(--copper-deep);}
+  .badge.chronic{background:#eee7f4;color:#5b3a8a;}
+  .record-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+  .id-tag{font-family:"Courier New",monospace;font-size:11px;color:#8a8470;}
+  .status{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;}
+  .status.pending{color:var(--amber);}
+  .status.verified{color:var(--green);}
+  .status.flag{color:var(--red);}
+  .verify-btn{
+    margin-top:10px;width:100%;
+    background:var(--indigo);color:#fff;border:none;
+    padding:9px;border-radius:8px;font-size:13px;font-weight:700;
+    cursor:pointer;
+  }
+  .flag-note{
+    margin-top:8px;background:#fbeae6;border:1px solid #f0c4ba;
+    color:var(--red);font-size:11.5px;padding:7px 9px;border-radius:8px;
+  }
+
+  /* STAMP */
+  .stamp{
+    position:absolute;
+    top:10px;right:-30px;
+    width:90px;height:90px;
+    border:2.5px solid var(--green);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    transform:rotate(18deg) scale(0);
+    color:var(--green);
+    font-weight:800;font-size:9px;text-transform:uppercase;
+    text-align:center;line-height:1.25;letter-spacing:0.5px;
+    opacity:0.85;
+    pointer-events:none;
+    animation:stampIn 0.5s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  @keyframes stampIn{
+    0%{transform:rotate(18deg) scale(2.2);opacity:0;}
+    60%{transform:rotate(14deg) scale(0.92);opacity:0.9;}
+    100%{transform:rotate(14deg) scale(1);opacity:0.85;}
+  }
+
+  /* FAB */
+  .fab{
+    position:fixed;
+    bottom:24px;left:50%;
+    transform:translateX(calc(-240px + 16px));
+    max-width:480px;width:calc(100% - 32px);
+    margin:0 auto;
+  }
+  .fab-inner{
+    background:var(--copper);
+    color:#fff;border:none;
+    width:100%;
+    padding:15px;border-radius:14px;
+    font-size:15px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 6px 18px rgba(201,105,45,0.4);
+    cursor:pointer;
+  }
+  .fab-inner:active{background:var(--copper-deep);}
+
+  /* MODAL */
+  .overlay{
+    position:fixed;inset:0;background:rgba(17,25,44,0.55);
+    display:none;align-items:flex-end;justify-content:center;z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .sheet{
+    background:var(--paper);
+    width:100%;max-width:480px;
+    border-radius:18px 18px 0 0;
+    padding:18px 18px 26px;
+    max-height:88vh;overflow-y:auto;
+    animation:slideUp 0.25s ease-out;
+  }
+  @keyframes slideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .sheet h2{margin:2px 0 14px;font-size:17px;color:var(--indigo-deep);}
+  label{display:block;font-size:12px;font-weight:700;color:#5d5848;margin:12px 0 5px;}
+  input[type=text], input[type=number], select{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);
+    border-radius:9px;font-size:14px;background:#fff;color:var(--ink);
+    font-family:inherit;
+  }
+  input:focus, select:focus{outline:2px solid var(--copper);outline-offset:1px;}
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;
+    padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:600;
+    cursor:pointer;color:#5d5848;
+  }
+  .chip.active{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+  .helper{font-size:11px;color:#8a8470;margin-top:4px;}
+  .dup-warning{
+    margin-top:14px;background:var(--amber-bg);border:1px solid #ecd49b;
+    padding:10px 12px;border-radius:10px;font-size:12.5px;color:#7a5b12;
+    display:none;
+  }
+  .dup-warning.show{display:block;}
+  .submit-row{display:flex;gap:10px;margin-top:20px;}
+  .btn-secondary{
+    flex:1;background:#fff;border:1.5px solid var(--line);
+    padding:13px;border-radius:10px;font-weight:700;font-size:14px;
+    color:var(--ink);cursor:pointer;
+  }
+  .btn-primary{
+    flex:1.4;background:var(--indigo);border:none;
+    padding:13px;border-radius:10px;font-weight:700;font-size:14px;
+    color:#fff;cursor:pointer;
+  }
+  .toast{
+    position:fixed;bottom:100px;left:50%;transform:translateX(-50%);
+    background:var(--indigo-deep);color:#fff;padding:10px 18px;
+    border-radius:999px;font-size:12.5px;font-weight:600;
+    opacity:0;transition:opacity 0.25s;z-index:60;pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;}
+  .reset-link{
+    text-align:center;margin-top:24px;font-size:11px;color:#a39d8a;
+    text-decoration:underline;cursor:pointer;
+  }
+  .loading{padding:40px 0;text-align:center;color:#8a8470;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark">TB</div>
+        <div class="brand-text">
+          <h1>Tambulani</h1>
+          <p>Field Registration · Chibombo District</p>
+        </div>
+      </div>
+      <div class="sync-pill"><span class="dot" id="syncDot"></span><span id="syncLabel">Offline</span></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Registered</div></div>
+      <div class="stat"><div class="num" id="statVerified">0</div><div class="lbl">Verified</div></div>
+      <div class="stat"><div class="num" id="statPending">0</div><div class="lbl">Pending sync</div></div>
+    </div>
+  </header>
+
+  <main>
+    <div id="listArea">
+      <div class="loading">Loading records…</div>
+    </div>
+  </main>
+
+  <div class="fab">
+    <button class="fab-inner" onclick="openForm()">+ Register a person</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="sheet">
+      <h2>New registration</h2>
+
+      <label>Full name</label>
+      <input type="text" id="fName" placeholder="e.g. Beatrice Mwansa" oninput="checkDuplicate()">
+
+      <label>Approximate age</label>
+      <input type="number" id="fAge" placeholder="e.g. 71" min="0" max="120">
+
+      <label>Category</label>
+      <div class="chip-row" id="categoryChips">
+        <div class="chip" data-val="Elderly" onclick="selectChip(this,'categoryChips')">Elderly (60+)</div>
+        <div class="chip" data-val="Disability" onclick="selectChip(this,'categoryChips')">Disability</div>
+        <div class="chip" data-val="Chronic illness" onclick="selectChip(this,'categoryChips')">Chronic illness</div>
+      </div>
+
+      <label>Existing ID document (if any)</label>
+      <div class="chip-row" id="idChips">
+        <div class="chip" data-val="NRC" onclick="selectChip(this,'idChips')">NRC</div>
+        <div class="chip" data-val="ZAPD card" onclick="selectChip(this,'idChips')">ZAPD card</div>
+        <div class="chip" data-val="Medical slip" onclick="selectChip(this,'idChips')">Medical slip</div>
+        <div class="chip" data-val="None" onclick="selectChip(this,'idChips')">None yet</div>
+      </div>
+      <p class="helper">If "None yet" — record can still be created and flagged for follow-up at the next mobile registration visit.</p>
+
+      <label>ID / reference number (optional)</label>
+      <input type="text" id="fIdNum" placeholder="e.g. NRC 123456/78/1">
+
+      <label>Village / ward</label>
+      <input type="text" id="fVillage" placeholder="e.g. Chipembi">
+
+      <label>Nominated by</label>
+      <input type="text" id="fNominator" placeholder="e.g. neighbour, clinic, CWAC member">
+
+      <div class="dup-warning" id="dupWarning">⚠ A similar name is already registered in this device's records. Check before submitting to avoid a duplicate entry.</div>
+
+      <div class="submit-row">
+        <button class="btn-secondary" onclick="closeForm()">Cancel</button>
+        <button class="btn-primary" onclick="submitRecord()">Save record</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="reset-link" onclick="resetAll()">Clear all demo data on this device</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'tambulani:records';
+let records = [];
+let selectedCategory = null;
+let selectedId = null;
+let isOnline = navigator.onLine;
+
+function uid(){ return 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+async function loadRecords(){
+  try{
+    const result = await window.storage.get(STORAGE_KEY);
+    records = result ? JSON.parse(result.value) : [];
+  }catch(e){
+    records = [];
+  }
+  render();
+}
+
+async function saveRecords(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(records));
+  }catch(e){
+    showToast('Could not save — will retry');
+  }
+}
+
+function setSyncIndicator(){
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  const pendingCount = records.filter(r => !r.synced).length;
+  if(isOnline){
+    dot.classList.add('online');
+    label.textContent = pendingCount > 0 ? `Syncing ${pendingCount}…` : 'Synced';
+  } else {
+    dot.classList.remove('online');
+    label.textContent = 'Offline — saved locally';
+  }
+}
+
+function render(){
+  const list = document.getElementById('listArea');
+  document.getElementById('statTotal').textContent = records.length;
+  document.getElementById('statVerified').textContent = records.filter(r=>r.verified).length;
+  document.getElementById('statPending').textContent = records.filter(r=>!r.synced).length;
+  setSyncIndicator();
+
+  if(records.length === 0){
+    list.innerHTML = `<div class="section-label">Records on this device</div>
+      <div class="empty">No one registered yet.<br>Tap "Register a person" to add the first record.</div>`;
+    return;
+  }
+
+  const sorted = [...records].sort((a,b)=> b.createdAt - a.createdAt);
+  let html = `<div class="section-label">Records on this device (${records.length})</div>`;
+  sorted.forEach(r => {
+    const badgeClass = r.category === 'Elderly' ? 'elderly' : (r.category === 'Disability' ? 'disability' : 'chronic');
+    html += `
+      <div class="record">
+        ${r.verified ? `<div class="stamp">VERIFIED<br>FIELD<br>RECORD</div>` : ''}
+        <div class="record-top">
+          <div>
+            <div class="record-name">${escapeHtml(r.name)}</div>
+            <div class="record-meta">${r.age ? 'Age ~' + r.age : 'Age unknown'} · ${escapeHtml(r.village || 'Village not set')}</div>
+          </div>
+          <span class="badge ${badgeClass}">${r.category}</span>
+        </div>
+        <div class="record-row">
+          <span class="id-tag">${r.idType}${r.idNumber ? ' · ' + escapeHtml(r.idNumber) : ''}</span>
+          <span class="status ${r.verified ? 'verified' : 'pending'}">${r.verified ? '✓ Verified' : '◷ Awaiting verifier'}</span>
+        </div>
+        ${r.idType === 'None' ? `<div class="flag-note">No ID document on file — flagged for follow-up to obtain NRC or ZAPD card.</div>` : ''}
+        ${!r.verified ? `<button class="verify-btn" onclick="verifyRecord('${r.id}')">Mark verified by community committee</button>` : ''}
+      </div>`;
+  });
+  list.innerHTML = html;
+}
+
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function openForm(){
+  document.getElementById('overlay').classList.add('show');
+}
+function closeForm(){
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('fName').value='';
+  document.getElementById('fAge').value='';
+  document.getElementById('fIdNum').value='';
+  document.getElementById('fVillage').value='';
+  document.getElementById('fNominator').value='';
+  document.getElementById('dupWarning').classList.remove('show');
+  selectedCategory = null;
+  selectedId = null;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+}
+
+function selectChip(el, groupId){
+  document.querySelectorAll('#'+groupId+' .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  if(groupId === 'categoryChips') selectedCategory = el.dataset.val;
+  if(groupId === 'idChips') selectedId = el.dataset.val;
+}
+
+function checkDuplicate(){
+  const name = document.getElementById('fName').value.trim().toLowerCase();
+  const warning = document.getElementById('dupWarning');
+  if(name.length < 3){ warning.classList.remove('show'); return; }
+  const match = records.some(r => r.name.trim().toLowerCase() === name);
+  warning.classList.toggle('show', match);
+}
+
+async function submitRecord(){
+  const name = document.getElementById('fName').value.trim();
+  if(!name){ showToast('Enter a name first'); return; }
+  if(!selectedCategory){ showToast('Select a category'); return; }
+
+  const record = {
+    id: uid(),
+    name,
+    age: document.getElementById('fAge').value,
+    category: selectedCategory,
+    idType: selectedId || 'None',
+    idNumber: document.getElementById('fIdNum').value.trim(),
+    village: document.getElementById('fVillage').value.trim(),
+    nominator: document.getElementById('fNominator').value.trim(),
+    verified: false,
+    synced: isOnline,
+    createdAt: Date.now()
+  };
+  records.push(record);
+  await saveRecords();
+  closeForm();
+  render();
+  showToast('Record saved on this device');
+}
+
+async function verifyRecord(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  r.verified = true;
+  r.verifiedAt = Date.now();
+  await saveRecords();
+  render();
+  showToast('Marked as verified');
+}
+
+async function resetAll(){
+  if(!confirm('Clear all demo records on this device?')) return;
+  records = [];
+  await saveRecords();
+  render();
+  showToast('Demo data cleared');
+}
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+window.addEventListener('online', ()=>{ isOnline = true; setSyncIndicator(); showToast('Back online — syncing'); });
+window.addEventListener('offline', ()=>{ isOnline = false; setSyncIndicator(); });
+
+loadRecords();
+</script>
+</body>
+</html>
